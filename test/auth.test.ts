@@ -43,4 +43,18 @@ describe("readFirebaseAuth", () => {
     const dbs = await idb.databases();
     expect(dbs.filter((d) => /firebase/i.test(d.name ?? ""))).toHaveLength(0);
   });
+
+  it("cleans up any DB it must create when databases() is unavailable", async () => {
+    const orig = idb.databases;
+    // 旧ブラウザ経路の再現: databases() 非対応
+    (idb as unknown as { databases?: unknown }).databases = undefined;
+    try {
+      const cred = await readFirebaseAuth(idb);
+      expect(cred).toBeNull();
+    } finally {
+      idb.databases = orig;
+    }
+    const dbs = await idb.databases();
+    expect(dbs.filter((d) => /firebase/i.test(d.name ?? ""))).toHaveLength(0);
+  });
 });

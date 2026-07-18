@@ -23,12 +23,16 @@ function openExisting(idb: IDBFactory, name: string): Promise<IDBDatabase | null
       const db = req.result;
       if (created) {
         db.close();
+        let del: IDBOpenDBRequest | undefined;
         try {
-          idb.deleteDatabase(name);
+          del = idb.deleteDatabase(name);
         } catch {
-          /* noop */
+          return resolve(null);
         }
-        return resolve(null);
+        del.onsuccess = () => resolve(null);
+        del.onerror = () => resolve(null);
+        del.onblocked = () => resolve(null);
+        return;
       }
       resolve(db);
     };
