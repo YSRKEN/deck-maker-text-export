@@ -36,4 +36,11 @@ describe("readFirebaseAuth", () => {
     const cred = await readFirebaseAuth(idb);
     expect(cred).toBeNull();
   });
+
+  it("does not create a stray database when none exists", async () => {
+    const cred = await readFirebaseAuth(idb);
+    expect(cred).toBeNull();
+    const dbs = await idb.databases();
+    expect(dbs.filter((d) => /firebase/i.test(d.name ?? ""))).toHaveLength(0);
+  });
 });
