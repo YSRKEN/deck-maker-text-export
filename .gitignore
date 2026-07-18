@@ -1,0 +1,19 @@
+# --- 調査記録・サンプル（方針A: git 管理外） ---
+/docs/
+/sample/
+
+# --- Playwright 研究ハーネスのログインプロファイル（機密・巨大） ---
+/harness/.profile/
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+*.log
+
+# --- build 成果物 ---
+dist/
+.output/
+
+# --- OS ---
+Thumbs.db
+.DS_Store
