@@ -9,7 +9,7 @@ describe("normalizeDeck", () => {
     expect(m.deckName).toBe("260708 リゼ天門 改良案");
     expect(m.source).toBe("activeFetch");
     expect(m.cards.map(c => [c.mainCardId, c.count])).toEqual([
-      [194952, 4], [5583, 4], [200091, 2],
+      [194952, 4], [5583, 4], [200091, 4],
     ]);
     expect(m.cards.every(c => c.zone === "main")).toBe(true);
     expect(m.flags).toEqual({ dorumagedon: false, zeron: false });
