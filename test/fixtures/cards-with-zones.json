@@ -1,0 +1,6 @@
+[
+  { "main_card_id": 501, "name": "メインクリーチャーA", "cost": 3, "is_light": false, "is_water": false, "is_dark": false, "is_fire": true, "is_nature": false, "is_zero": false, "sub_types": [{ "name": "クリーチャー" }], "image_paths": ["c501.jpg"] },
+  { "main_card_id": 502, "name": "メイン呪文B", "cost": 5, "is_light": false, "is_water": false, "is_dark": true, "is_fire": false, "is_nature": false, "is_zero": false, "sub_types": [{ "name": "呪文" }], "image_paths": ["c502.jpg"] },
+  { "main_card_id": 601, "name": "GRクリーチャーX", "cost": 2, "is_light": false, "is_water": false, "is_dark": false, "is_fire": true, "is_nature": false, "is_zero": false, "sub_types": [{ "name": "GRクリーチャー" }], "image_paths": ["c601.jpg"] },
+  { "main_card_id": 701, "name": "超次元クリーチャーY", "cost": 4, "is_light": false, "is_water": false, "is_dark": true, "is_fire": false, "is_nature": false, "is_zero": false, "sub_types": [{ "name": "サイキック・クリーチャー" }], "image_paths": ["c701.jpg"] }
+]

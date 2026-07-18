@@ -1,12 +1,15 @@
 import { describe, it, expect } from "vitest";
 import raw from "./fixtures/deck-source.json";
 import cards from "./fixtures/cards-batch.json";
+import zoneRaw from "./fixtures/deck-with-zones.json";
+import zoneCards from "./fixtures/cards-with-zones.json";
 import type { DeckModel } from "../src/domain/types";
 import { normalizeDeck } from "../src/domain/deck";
 import { enrichDeck } from "../src/domain/enrich";
 import { getFormatter, DEFAULT_FORMAT_OPTIONS } from "../src/formatters";
 
 const model = enrichDeck(normalizeDeck("d", raw as any, "activeFetch"), cards as any);
+const zoneModel = enrichDeck(normalizeDeck("z", zoneRaw as any, "activeFetch"), zoneCards as any);
 
 describe("readable formatter", () => {
   it("nameOnly: '<count> <name>' per line", () => {
@@ -81,5 +84,46 @@ describe("shareUrl formatter", () => {
   it("private deck: returns not-supported message", () => {
     const out = getFormatter("shareUrl")(model, DEFAULT_FORMAT_OPTIONS);
     expect(out).toContain("非公開");
+  });
+});
+
+describe("GR / 超次元 zones", () => {
+  it("readable: ■ zone headers appear only for multi-zone decks", () => {
+    const out = getFormatter("readable")(zoneModel, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: false });
+    expect(out).toBe(
+      [
+        "■メイン (3)",
+        "2 メインクリーチャーA",
+        "1 メイン呪文B",
+        "■GR (2)",
+        "2 GRクリーチャーX",
+        "■超次元 (1)",
+        "1 超次元クリーチャーY",
+      ].join("\n")
+    );
+  });
+
+  it("readable: main-only deck has no zone headers (backward compatible)", () => {
+    const out = getFormatter("readable")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: false });
+    expect(out).not.toContain("■");
+  });
+
+  it("csv: prepends a zone column when GR/超次元 present", () => {
+    const out = getFormatter("csv")(zoneModel, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: true, csvDelimiter: "," });
+    const lines = out.split("\n");
+    expect(lines[0]).toBe("zone,count,name");
+    expect(lines[1]).toBe("メイン,2,メインクリーチャーA");
+    expect(lines[3]).toBe("GR,2,GRクリーチャーX");
+    expect(lines[4]).toBe("超次元,1,超次元クリーチャーY");
+  });
+
+  it("csv: no zone column for a main-only deck", () => {
+    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: true, csvDelimiter: "," });
+    expect(out.split("\n")[0]).toBe("count,name");
+  });
+
+  it("json: each card carries its zone", () => {
+    const out = JSON.parse(getFormatter("json")(zoneModel, DEFAULT_FORMAT_OPTIONS));
+    expect(out.cards.map((c: { zone: string }) => c.zone)).toEqual(["main", "main", "gr", "hyperSpatial"]);
   });
 });

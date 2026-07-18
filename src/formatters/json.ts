@@ -11,6 +11,7 @@ export function formatJson(model: DeckModel, _opts: FormatOptions): string {
       publishStatus: model.publishStatus,
       flags: model.flags,
       cards: model.cards.map((c) => ({
+        zone: c.zone,
         mainCardId: c.mainCardId,
         count: c.count,
         name: c.name,

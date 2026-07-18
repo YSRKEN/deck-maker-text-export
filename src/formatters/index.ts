@@ -1,4 +1,4 @@
-import type { DeckModel, Civilization } from "../domain/types";
+import type { DeckModel, DeckCard, Civilization, Zone } from "../domain/types";
 import { formatReadable } from "./readable";
 import { formatCsv } from "./csv";
 import { formatJson } from "./json";
@@ -52,4 +52,27 @@ const CIV_JA: Record<Civilization, string> = {
 /** 文明配列を日本語で区切りなし連結する（例: 光水） */
 export function civWord(civs?: Civilization[]): string {
   return (civs ?? []).map((c) => CIV_JA[c]).join("");
+}
+
+/** ゾーンの日本語表記 */
+export const ZONE_LABELS: Record<Zone, string> = {
+  main: "メイン",
+  gr: "GR",
+  hyperSpatial: "超次元",
+};
+const ZONE_ORDER: Zone[] = ["main", "gr", "hyperSpatial"];
+
+export interface ZoneGroup {
+  zone: Zone;
+  label: string;
+  cards: DeckCard[];
+  count: number;
+}
+
+/** カードを「メイン→GR→超次元」の順にゾーン別グループへ分ける（空ゾーンは除外） */
+export function zoneGroups(model: DeckModel): ZoneGroup[] {
+  return ZONE_ORDER.map((zone) => {
+    const cards = model.cards.filter((c) => c.zone === zone);
+    return { zone, label: ZONE_LABELS[zone], cards, count: cards.reduce((a, c) => a + c.count, 0) };
+  }).filter((g) => g.cards.length > 0);
 }

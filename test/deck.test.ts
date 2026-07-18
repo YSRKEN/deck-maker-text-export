@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import raw from "./fixtures/deck-source.json";
+import zoneRaw from "./fixtures/deck-with-zones.json";
 import { normalizeDeck } from "../src/domain/deck";
 
 describe("normalizeDeck", () => {
@@ -26,5 +27,15 @@ describe("normalizeDeck", () => {
     const m = normalizeDeck("deck-1", raw as any, "activeFetch");
     const total = m.cards.reduce((a, c) => a + c.count, 0);
     expect(total).toBe((raw as any).main_cards.length);
+  });
+
+  it("groups main, GR and hyper-spatial zones in order with counts", () => {
+    const m = normalizeDeck("z", zoneRaw as any, "activeFetch");
+    expect(m.cards.map((c) => [c.mainCardId, c.count, c.zone])).toEqual([
+      [501, 2, "main"],
+      [502, 1, "main"],
+      [601, 2, "gr"],
+      [701, 1, "hyperSpatial"],
+    ]);
   });
 });
