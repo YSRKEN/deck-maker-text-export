@@ -169,7 +169,7 @@ const PANEL_HTML = `
     <div class="label">書き出し設定</div>
     <div class="settings">
       <label class="field"><span>形式</span>
-        <select class="m3" data-f="format">${opt("readable", "可読リスト")}${opt("csv", "CSV / TSV")}${opt("json", "JSON")}${opt("shareUrl", "共有URL")}</select>
+        <select class="m3" data-f="format">${opt("readable", "可読リスト")}${opt("csv", "CSV / TSV")}${opt("json", "JSON")}${opt("battleZone", "BATTLE ZONE形式")}${opt("shareUrl", "共有URL")}</select>
       </label>
       <label class="field"><span>詳細度</span>
         <select class="m3" data-f="detail">${opt("nameOnly", "名前のみ")}${opt("withInfo", "情報付き")}</select>

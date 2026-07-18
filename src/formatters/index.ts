@@ -3,8 +3,9 @@ import { formatReadable } from "./readable";
 import { formatCsv } from "./csv";
 import { formatJson } from "./json";
 import { formatShareUrl } from "./shareUrl";
+import { formatBattleZone } from "./battleZone";
 
-export type FormatId = "readable" | "csv" | "json" | "shareUrl";
+export type FormatId = "readable" | "csv" | "json" | "shareUrl" | "battleZone";
 export type Detail = "nameOnly" | "withInfo";
 export interface FormatOptions {
   detail: Detail;
@@ -26,6 +27,7 @@ const FORMATTERS: Record<FormatId, Formatter> = {
   csv: formatCsv,
   json: formatJson,
   shareUrl: formatShareUrl,
+  battleZone: formatBattleZone,
 };
 
 export function getFormatter(id: FormatId): Formatter {
@@ -82,10 +84,15 @@ export function zoneGroups(model: DeckModel): ZoneGroup[] {
  * フラグが立っている特殊カードの表示名を返す（無ければ空配列）。
  */
 export const SPECIAL_LABEL = "特殊";
-const SPECIAL_CARDS: { flag: "dorumagedon" | "zeron"; name: string }[] = [
-  { flag: "dorumagedon", name: "ドルマゲドン" },
-  { flag: "zeron", name: "零龍" },
+// name: パネル/可読/CSV/JSON の表示名 / importName: Battle Zone がマッチできる正式カード名
+const SPECIAL_CARDS: { flag: "dorumagedon" | "zeron"; name: string; importName: string }[] = [
+  { flag: "dorumagedon", name: "ドルマゲドン", importName: "伝説の禁断 ドキンダムX" },
+  { flag: "zeron", name: "零龍", importName: "零龍" },
 ];
 export function specialNames(model: DeckModel): string[] {
   return SPECIAL_CARDS.filter((s) => model.flags[s.flag]).map((s) => s.name);
+}
+/** Battle Zone インポート用の正式カード名（表示名とは別） */
+export function specialImportNames(model: DeckModel): string[] {
+  return SPECIAL_CARDS.filter((s) => model.flags[s.flag]).map((s) => s.importName);
 }

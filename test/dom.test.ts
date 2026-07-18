@@ -97,6 +97,7 @@ describe("syncFormatDependents", () => {
       ["readable", false],
       ["csv", false],
       ["json", true],
+      ["battleZone", true],
       ["shareUrl", true],
     ] as const) {
       refs.formatSel.value = fmt;
@@ -117,5 +118,6 @@ describe("file helpers", () => {
     expect(fileMetaFor("json", ",").ext).toBe("json");
     expect(fileMetaFor("readable", ",").ext).toBe("txt");
     expect(fileMetaFor("shareUrl", ",").ext).toBe("txt");
+    expect(fileMetaFor("battleZone", ",").ext).toBe("txt");
   });
 });

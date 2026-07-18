@@ -164,3 +164,28 @@ describe("ドルマゲドン / 零龍 (flag-based special cards)", () => {
     expect(j.special).toEqual(["零龍"]);
   });
 });
+
+describe("battleZone formatter (name-list for battlezonedm.com import)", () => {
+  it("emits Name + '<count> <name>' lines for all zones flattened", () => {
+    const out = getFormatter("battleZone")(zoneModel, DEFAULT_FORMAT_OPTIONS);
+    const lines = out.split("\n");
+    expect(lines[0]).toBe("Name: 火闇バイク");
+    expect(lines).toContain("2 メインクリーチャーA");
+    expect(lines).toContain("2 GRクリーチャーX");
+    expect(lines).toContain("1 超次元クリーチャーY");
+    expect(out).not.toContain("■"); // no zone headers
+    expect(out).not.toContain("コスト"); // no info suffix
+  });
+
+  it("strips a trailing URL from the deck name", () => {
+    const m: DeckModel = { ...zoneModel, deckName: "火闇バイク (https://example.com/x)" };
+    expect(getFormatter("battleZone")(m, DEFAULT_FORMAT_OPTIONS).split("\n")[0]).toBe("Name: 火闇バイク");
+  });
+
+  it("uses the official import names for special cards", () => {
+    const m: DeckModel = { ...zoneModel, flags: { dorumagedon: true, zeron: true } };
+    const lines = getFormatter("battleZone")(m, DEFAULT_FORMAT_OPTIONS).split("\n");
+    expect(lines).toContain("1 伝説の禁断 ドキンダムX");
+    expect(lines).toContain("1 零龍");
+  });
+});
