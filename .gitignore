@@ -17,3 +17,6 @@ dist/
 # --- OS ---
 Thumbs.db
 .DS_Store
+
+# Serena MCP ローカル設定
+/.serena/
