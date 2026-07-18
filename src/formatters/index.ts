@@ -76,3 +76,16 @@ export function zoneGroups(model: DeckModel): ZoneGroup[] {
     return { zone, label: ZONE_LABELS[zone], cards, count: cards.reduce((a, c) => a + c.count, 0) };
   }).filter((g) => g.cards.length > 0);
 }
+
+/**
+ * ドルマゲドン / 零龍 はカードデータではなくフラグで表現されるため、
+ * フラグが立っている特殊カードの表示名を返す（無ければ空配列）。
+ */
+export const SPECIAL_LABEL = "特殊";
+const SPECIAL_CARDS: { flag: "dorumagedon" | "zeron"; name: string }[] = [
+  { flag: "dorumagedon", name: "ドルマゲドン" },
+  { flag: "zeron", name: "零龍" },
+];
+export function specialNames(model: DeckModel): string[] {
+  return SPECIAL_CARDS.filter((s) => model.flags[s.flag]).map((s) => s.name);
+}
