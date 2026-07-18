@@ -14,7 +14,6 @@
     {
       "matches": ["https://deck-maker.com/dm/decks/*/edit/*"],
       "js": ["content.js"],
-      "world": "MAIN",
       "run_at": "document_idle"
     }
   ]

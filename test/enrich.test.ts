@@ -23,7 +23,7 @@ describe("enrichDeck", () => {
 
   it("leaves name undefined for unknown ids", () => {
     const model = enrichDeck(normalizeDeck("d", raw as any, "activeFetch"), []);
-    expect(model.cards[0].name).toBeUndefined();
-    expect(model.cards[0].count).toBe(4); // 枚数は保証
+    expect(model.cards[0]!.name).toBeUndefined();
+    expect(model.cards[0]!.count).toBe(4); // 枚数は保証
   });
 });

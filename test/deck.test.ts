@@ -19,7 +19,7 @@ describe("normalizeDeck", () => {
 
   it("carries imageFile from the first occurrence", () => {
     const m = normalizeDeck("deck-1", raw as any, "activeFetch");
-    expect(m.cards[0].imageFile).toBe("card100368201_1.jpg");
+    expect(m.cards[0]!.imageFile).toBe("card100368201_1.jpg");
   });
 
   it("total count equals main_cards length", () => {

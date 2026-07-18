@@ -4,7 +4,7 @@ const EDIT_RE = /\/dm\/decks\/([0-9a-f-]{36})\/edit\/?/i;
 
 export function deckIdFromUrl(url: string): string | null {
   const m = EDIT_RE.exec(url);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 export function renderPanel(
