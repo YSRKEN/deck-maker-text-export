@@ -1,10 +1,19 @@
-import { deckIdFromUrl, renderPanel } from "./dom";
+import {
+  deckIdFromUrl,
+  buildPanel,
+  applyReadiness,
+  readSettingsFromPanel,
+  safeFilename,
+  fileMetaFor,
+  type PanelRefs,
+} from "./dom";
 import { discoverEndpoints, type Endpoints } from "../services/endpoints";
-import { readFirebaseAuth } from "../services/auth";
+import { readFirebaseAuth, type AuthCredential } from "../services/auth";
 import { evaluateReadiness } from "../services/readiness";
-import { exportDeckText } from "../services/exportUseCase";
-import { loadSettings } from "./settings";
-import { DEFAULT_FORMAT_OPTIONS, type FormatOptions } from "../formatters";
+import { buildDeckModel } from "../services/exportUseCase";
+import { loadSettings, saveSettings, type Settings } from "./settings";
+import { getFormatter, DEFAULT_FORMAT_OPTIONS, type FormatOptions } from "../formatters";
+import type { RawCard } from "../domain/enrich";
 
 const STORAGE_KEY = "dm_endpoints_cache";
 
@@ -18,67 +27,149 @@ const endpointCache = {
   },
 };
 
-function toast(msg: string) {
-  const t = document.createElement("div");
-  t.textContent = msg;
-  t.style.cssText =
-    "position:fixed;z-index:99999;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px";
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2000);
+interface ReadyContext {
+  deckId: string;
+  cred: AuthCredential;
+  endpoints: Endpoints;
+}
+
+function flash(refs: PanelRefs, msg: string, kind: "ok" | "err" = "ok") {
+  refs.toastEl.textContent = msg;
+  refs.toastEl.className = `toast ${kind}`;
+  window.setTimeout(() => {
+    if (refs.toastEl.textContent === msg) refs.toastEl.textContent = "";
+  }, 2500);
+}
+
+/** テキストを .txt/.csv/.json ファイルとしてダウンロード保存する */
+function downloadText(filename: string, text: string, mime: string) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function main() {
   const host = document.createElement("div");
   host.id = "dm-text-export-panel";
-  host.style.cssText =
-    "position:fixed;z-index:99998;top:8px;right:8px;background:#fff;border:1px solid #ccc;border-radius:8px;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)";
   document.body.appendChild(host);
 
-  const cardCache = new Map();
+  let settings = await loadSettings();
+  const refs = buildPanel(host, settings);
+
+  const cardCache = new Map<number, RawCard>();
+  let ctx: ReadyContext | null = null;
+  let deckSize: number | null = null;
+  let deckName: string | null = null;
+
   let endpoints: Endpoints | null = null;
   try {
     endpoints = await discoverEndpoints({
-      listScriptUrls: () => Array.from(document.scripts).map((s) => s.src).filter((s) => s.includes("/_nuxt/")),
+      listScriptUrls: () =>
+        Array.from(document.scripts)
+          .map((s) => s.src)
+          .filter((s) => s.includes("/_nuxt/")),
       fetchText: (u) => fetch(u).then((r) => r.text()),
       cache: endpointCache,
     });
-  } catch { /* ランプ endpointsReady が消灯 */ }
+  } catch {
+    /* endpointsReady ランプが消灯のまま */
+  }
+
+  // 設定は変更した瞬間に保存
+  const onSettingsChange = async () => {
+    settings = readSettingsFromPanel(refs);
+    await saveSettings(settings);
+    flash(refs, "設定を保存しました");
+  };
+  for (const el of [refs.formatSel, refs.detailSel, refs.headerSw, refs.csvSel]) {
+    el.addEventListener("change", onSettingsChange);
+  }
+
+  const formatOptions = (): FormatOptions => ({
+    ...DEFAULT_FORMAT_OPTIONS,
+    detail: settings.detail,
+    header: settings.header,
+    separator: settings.separator,
+    csvDelimiter: settings.csvDelimiter,
+  });
+
+  /** 現在のデッキを取得してテキスト化。副産物として枚数・デッキ名チップを更新。 */
+  async function produce(): Promise<string> {
+    if (!ctx) throw new Error("まだ準備ができていません");
+    const model = await buildDeckModel({
+      endpoints: ctx.endpoints,
+      cred: ctx.cred,
+      deckId: ctx.deckId,
+      fetchFn: fetch,
+      cardCache,
+    });
+    deckSize = model.cards.reduce((a, c) => a + c.count, 0);
+    deckName = model.deckName ?? null;
+    return getFormatter(settings.format)(model, formatOptions());
+  }
+
+  refs.copyBtn.addEventListener("click", async () => {
+    try {
+      const text = await produce();
+      await navigator.clipboard.writeText(text);
+      flash(refs, "コピーしました");
+    } catch (e) {
+      flash(refs, `失敗: ${(e as Error).message}`, "err");
+    }
+  });
+
+  refs.saveBtn.addEventListener("click", async () => {
+    try {
+      const text = await produce();
+      const meta = fileMetaFor(settings.format, settings.csvDelimiter);
+      const name = `${safeFilename(deckName ?? ctx?.deckId ?? "deck")}.${meta.ext}`;
+      downloadText(name, text, meta.mime);
+      flash(refs, "保存しました");
+    } catch (e) {
+      flash(refs, `失敗: ${(e as Error).message}`, "err");
+    }
+  });
 
   async function refresh() {
     const deckId = deckIdFromUrl(location.href);
     const cred = await readFirebaseAuth().catch(() => null);
+    const ready = !!deckId && !!cred && !!endpoints;
+    const wasReady = ctx !== null;
+    ctx = ready ? { deckId: deckId!, cred: cred!, endpoints: endpoints! } : null;
+    if (!ready) {
+      deckSize = null;
+      deckName = null;
+    }
     const state = evaluateReadiness({
       onEditPage: !!deckId,
       loggedIn: !!cred,
       endpointsReady: !!endpoints,
-      deckFetchable: !!deckId && !!cred && !!endpoints,
+      deckFetchable: ready,
     });
-    renderPanel(host, state);
-    const btn = host.querySelector<HTMLButtonElement>("[data-copy]");
-    if (btn && state.canCopy && deckId && cred && endpoints) {
-      btn.addEventListener("click", async () => {
-        try {
-          const settings = await loadSettings();
-          const opts: FormatOptions = {
-            ...DEFAULT_FORMAT_OPTIONS,
-            detail: settings.detail, header: settings.header,
-            separator: settings.separator, csvDelimiter: settings.csvDelimiter,
-          };
-          const text = await exportDeckText(
-            { endpoints: endpoints!, cred, deckId, fetchFn: fetch, cardCache },
-            settings.format, opts
-          );
-          await navigator.clipboard.writeText(text);
-          toast("コピーしました");
-        } catch (e) {
-          toast(`失敗: ${(e as Error).message}`);
-        }
-      }, { once: true });
+    applyReadiness(refs, { ...state, deckSize });
+    // 準備完了になった最初のタイミングで一度だけデッキ枚数を取得（チップ表示用）
+    if (ready && !wasReady) {
+      produce()
+        .then(() =>
+          applyReadiness(refs, {
+            ...evaluateReadiness({ onEditPage: true, loggedIn: true, endpointsReady: true, deckFetchable: true }),
+            deckSize,
+          })
+        )
+        .catch(() => {
+          /* チップ用の先読み失敗は無視（コピー時に再取得する） */
+        });
     }
   }
 
   await refresh();
-  setInterval(refresh, 3000); // ログイン/画面状態の変化に追従
+  window.setInterval(refresh, 3000); // ログイン/画面状態の変化に追従
 }
 
 void main();
