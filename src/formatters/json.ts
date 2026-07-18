@@ -1,6 +1,6 @@
 import type { DeckModel } from "../domain/types";
 import type { FormatOptions } from "./index";
-import { totalCount } from "./index";
+import { totalCount, specialNames } from "./index";
 
 export function formatJson(model: DeckModel, _opts: FormatOptions): string {
   return JSON.stringify(
@@ -10,6 +10,7 @@ export function formatJson(model: DeckModel, _opts: FormatOptions): string {
       total: totalCount(model),
       publishStatus: model.publishStatus,
       flags: model.flags,
+      special: specialNames(model),
       cards: model.cards.map((c) => ({
         zone: c.zone,
         mainCardId: c.mainCardId,

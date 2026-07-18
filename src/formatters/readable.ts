@@ -1,13 +1,15 @@
 import type { DeckModel } from "../domain/types";
 import type { FormatOptions } from "./index";
-import { displayName, civWord, zoneGroups } from "./index";
+import { displayName, civWord, zoneGroups, specialNames, SPECIAL_LABEL } from "./index";
 
 export function formatReadable(model: DeckModel, opts: FormatOptions): string {
   const groups = zoneGroups(model);
-  const multiZone = groups.length > 1; // GR/超次元がある時だけゾーン見出しを付ける
+  const specials = specialNames(model);
+  // 複数セクション（ゾーン＋特殊）がある時だけ見出しを付ける
+  const multiSection = groups.length + (specials.length ? 1 : 0) > 1;
   const lines: string[] = [];
   for (const g of groups) {
-    if (multiZone) lines.push(`■${g.label} (${g.count})`);
+    if (multiSection) lines.push(`■${g.label} (${g.count})`);
     for (const c of g.cards) {
       let line = `${c.count} ${displayName(c)}`;
       if (opts.detail === "withInfo") {
@@ -19,6 +21,10 @@ export function formatReadable(model: DeckModel, opts: FormatOptions): string {
       }
       lines.push(line);
     }
+  }
+  if (specials.length) {
+    if (multiSection) lines.push(`■${SPECIAL_LABEL} (${specials.length})`);
+    for (const name of specials) lines.push(`1 ${name}`);
   }
   return lines.join(opts.separator);
 }

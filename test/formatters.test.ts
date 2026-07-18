@@ -127,3 +127,40 @@ describe("GR / 超次元 zones", () => {
     expect(out.cards.map((c: { zone: string }) => c.zone)).toEqual(["main", "main", "gr", "hyperSpatial"]);
   });
 });
+
+describe("ドルマゲドン / 零龍 (flag-based special cards)", () => {
+  const specialModel: DeckModel = { ...zoneModel, flags: { dorumagedon: true, zeron: true } };
+
+  it("readable: appends a ■特殊 section with ドルマゲドン and 零龍", () => {
+    const out = getFormatter("readable")(specialModel, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: false });
+    const lines = out.split("\n");
+    expect(lines).toContain("■特殊 (2)");
+    expect(lines).toContain("1 ドルマゲドン");
+    expect(lines).toContain("1 零龍");
+  });
+
+  it("csv: appends 特殊 rows with the special names", () => {
+    const out = getFormatter("csv")(specialModel, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: true, csvDelimiter: "," });
+    const lines = out.split("\n");
+    expect(lines).toContain("特殊,1,ドルマゲドン");
+    expect(lines).toContain("特殊,1,零龍");
+  });
+
+  it("json: exposes a special names array", () => {
+    const out = JSON.parse(getFormatter("json")(specialModel, DEFAULT_FORMAT_OPTIONS));
+    expect(out.special).toEqual(["ドルマゲドン", "零龍"]);
+  });
+
+  it("no special output when both flags are false", () => {
+    const out = getFormatter("readable")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: false });
+    expect(out).not.toContain("特殊");
+    const j = JSON.parse(getFormatter("json")(model, DEFAULT_FORMAT_OPTIONS));
+    expect(j.special).toEqual([]);
+  });
+
+  it("only-zeron deck: single special listed", () => {
+    const onlyZeron: DeckModel = { ...zoneModel, flags: { dorumagedon: false, zeron: true } };
+    const j = JSON.parse(getFormatter("json")(onlyZeron, DEFAULT_FORMAT_OPTIONS));
+    expect(j.special).toEqual(["零龍"]);
+  });
+});
