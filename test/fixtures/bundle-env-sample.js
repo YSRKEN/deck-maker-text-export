@@ -1,0 +1,1 @@
+window.__X__={DECK_SEARCH_ENDPOINT:"https://ockvhiwjud.execute-api.ap-northeast-1.amazonaws.com/prod/proxy",ELASTIC_SEARCH_ENDPOINT:"https://dijw7b379hb9d.cloudfront.net",YGGDRASILL_ENDPOINT:"https://d23r8jlqp3e2gc.cloudfront.net/api/v1",MICROCMS_API_KEY:"secret",NODE_ENV:"production"};

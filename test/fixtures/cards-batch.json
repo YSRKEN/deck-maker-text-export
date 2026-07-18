@@ -1,0 +1,5 @@
+[
+  {"main_card_id":194952,"name":"理想と平和の決断","name_ruby":"パーフェクト・アルカディア","cost":4,"is_light":true,"is_water":true,"is_dark":false,"is_fire":false,"is_nature":false,"is_zero":false,"sub_types":[{"name":"呪文"}],"image_paths":["card100337256_1.jpg"]},
+  {"main_card_id":5583,"name":"ヘブンズ・ゲート","name_ruby":"ヘブンズ・ゲート","cost":6,"is_light":true,"is_water":false,"is_dark":false,"is_fire":false,"is_nature":false,"is_zero":false,"sub_types":[{"name":"呪文"}],"image_paths":["card73710478_1.jpg"]},
+  {"main_card_id":200091,"name":"審議の精霊フォースオーダー/サイレンス・チャージャー","name_ruby":"","cost":6,"is_light":true,"is_water":false,"is_dark":false,"is_fire":false,"is_nature":false,"is_zero":false,"sub_types":[{"name":"ツインパクトカード"}],"image_paths":["card100355247_1.jpg"]}
+]

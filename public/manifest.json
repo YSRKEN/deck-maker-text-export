@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "DECK MAKER テキスト書き出し",
+  "version": "0.1.0",
+  "description": "DECK MAKER の編集中デッキをテキスト形式でコピー",
+  "permissions": ["storage", "clipboardWrite"],
+  "host_permissions": [
+    "https://deck-maker.com/*",
+    "https://*.execute-api.ap-northeast-1.amazonaws.com/*",
+    "https://*.cloudfront.net/*"
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "DECK MAKER テキスト書き出し" },
+  "content_scripts": [
+    {
+      "matches": ["https://deck-maker.com/dm/decks/*/edit/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

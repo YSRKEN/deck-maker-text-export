@@ -1,0 +1,24 @@
+{
+  "dm_deck_id": "c4f5e551-0000-0000-0000-000000000000",
+  "name": "260708 リゼ天門 改良案",
+  "publish_status": "private",
+  "main_sort_mode": "byCost",
+  "gr_sort_mode": "byCost",
+  "hyper_spatial_sort_mode": "byCost",
+  "dorumagedon": false,
+  "zeron": false,
+  "main_cards": [
+    {"main_card_id":194952,"thumbnail_url":"card100368201_1.jpg","large_image_url":"card100368201_1.jpg"},
+    {"main_card_id":194952,"thumbnail_url":"card100368201_1.jpg","large_image_url":"card100368201_1.jpg"},
+    {"main_card_id":194952,"thumbnail_url":"card100368201_1.jpg","large_image_url":"card100368201_1.jpg"},
+    {"main_card_id":194952,"thumbnail_url":"card100368201_1.jpg","large_image_url":"card100368201_1.jpg"},
+    {"main_card_id":5583,"thumbnail_url":"card73710478_1.jpg","large_image_url":"card73710478_1.jpg"},
+    {"main_card_id":5583,"thumbnail_url":"card73710478_1.jpg","large_image_url":"card73710478_1.jpg"},
+    {"main_card_id":5583,"thumbnail_url":"card73710478_1.jpg","large_image_url":"card73710478_1.jpg"},
+    {"main_card_id":5583,"thumbnail_url":"card73710478_1.jpg","large_image_url":"card73710478_1.jpg"},
+    {"main_card_id":200091,"thumbnail_url":"card100355247_1.jpg","large_image_url":"card100355247_1.jpg"},
+    {"main_card_id":200091,"thumbnail_url":"card100355247_1.jpg","large_image_url":"card100355247_1.jpg"},
+    {"main_card_id":200091,"thumbnail_url":"card100355247_1.jpg","large_image_url":"card100355247_1.jpg"},
+    {"main_card_id":200091,"thumbnail_url":"card100355247_1.jpg","large_image_url":"card100355247_1.jpg"}
+  ]
+}
