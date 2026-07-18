@@ -1,30 +1,90 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { deckIdFromUrl, renderPanel } from "../src/ui/dom";
+import {
+  deckIdFromUrl,
+  buildPanel,
+  applyReadiness,
+  readSettingsFromPanel,
+  safeFilename,
+  fileMetaFor,
+} from "../src/ui/dom";
+import { DEFAULT_SETTINGS } from "../src/ui/settings";
+import type { Lamp } from "../src/services/readiness";
+
+const LAMPS = (on: boolean): Lamp[] => [
+  { key: "onEditPage", label: "編集画面", on },
+  { key: "loggedIn", label: "ログイン済み", on, guide: on ? undefined : "ログインしてください" },
+  { key: "endpointsReady", label: "接続先を検出", on },
+  { key: "deckFetchable", label: "デッキ取得OK", on },
+];
 
 describe("deckIdFromUrl", () => {
   it("extracts uuid from edit url", () => {
-    expect(deckIdFromUrl("https://deck-maker.com/dm/decks/c4f5e551-b945-4781-b0bc-8dacea43c2b9/edit/")).toBe("c4f5e551-b945-4781-b0bc-8dacea43c2b9");
+    expect(
+      deckIdFromUrl("https://deck-maker.com/dm/decks/c4f5e551-b945-4781-b0bc-8dacea43c2b9/edit/")
+    ).toBe("c4f5e551-b945-4781-b0bc-8dacea43c2b9");
   });
   it("returns null for non-edit url", () => {
     expect(deckIdFromUrl("https://deck-maker.com/dm/decks/")).toBeNull();
   });
 });
 
-describe("renderPanel", () => {
-  it("renders 4 lamps and disabled copy button when cannot copy", () => {
-    const root = document.createElement("div");
-    renderPanel(root, {
-      lamps: [
-        { key: "onEditPage", label: "編集画面", on: true },
-        { key: "loggedIn", label: "ログイン済み", on: false, guide: "ログインしてください" },
-        { key: "endpointsReady", label: "接続先を検出", on: true },
-        { key: "deckFetchable", label: "デッキ取得OK", on: false },
-      ],
-      canCopy: false,
+describe("buildPanel + applyReadiness", () => {
+  it("builds settings controls initialized from settings and reads them back", () => {
+    const host = document.createElement("div");
+    const refs = buildPanel(host, {
+      ...DEFAULT_SETTINGS,
+      format: "csv",
+      detail: "withInfo",
+      header: true,
+      csvDelimiter: "\t",
     });
-    expect(root.querySelectorAll("[data-lamp]").length).toBe(4);
-    const btn = root.querySelector("button")!;
-    expect(btn.hasAttribute("disabled")).toBe(true);
+    const s = readSettingsFromPanel(refs);
+    expect(s.format).toBe("csv");
+    expect(s.detail).toBe("withInfo");
+    expect(s.header).toBe(true);
+    expect(s.csvDelimiter).toBe("\t");
+  });
+
+  it("renders 4 lamps and disables both action buttons when not ready", () => {
+    const host = document.createElement("div");
+    const refs = buildPanel(host, DEFAULT_SETTINGS);
+    applyReadiness(refs, { lamps: LAMPS(false), canCopy: false, deckSize: null });
+    expect(refs.lampsEl.querySelectorAll("[data-lamp]").length).toBe(4);
+    expect(refs.copyBtn.disabled).toBe(true);
+    expect(refs.saveBtn.disabled).toBe(true);
+    expect(refs.chipEl.style.display).toBe("none");
+  });
+
+  it("enables actions and shows the deck-size chip when ready", () => {
+    const host = document.createElement("div");
+    const refs = buildPanel(host, DEFAULT_SETTINGS);
+    applyReadiness(refs, { lamps: LAMPS(true), canCopy: true, deckSize: 40 });
+    expect(refs.copyBtn.disabled).toBe(false);
+    expect(refs.saveBtn.disabled).toBe(false);
+    expect(refs.chipEl.textContent).toContain("40");
+    expect(refs.chipEl.style.display).not.toBe("none");
+  });
+
+  it("isolates the panel in a shadow root", () => {
+    const host = document.createElement("div");
+    buildPanel(host, DEFAULT_SETTINGS);
+    expect(host.shadowRoot).not.toBeNull();
+    // ホスト直下には要素を漏らさない（Shadow DOM 内に閉じる）
+    expect(host.children.length).toBe(0);
+  });
+});
+
+describe("file helpers", () => {
+  it("safeFilename replaces filesystem-invalid characters", () => {
+    expect(safeFilename('a/b:c*?"<>|d')).toBe("a_b_c_d");
+    expect(safeFilename("")).toBe("deck");
+  });
+  it("fileMetaFor maps format and delimiter to extension", () => {
+    expect(fileMetaFor("csv", ",").ext).toBe("csv");
+    expect(fileMetaFor("csv", "\t").ext).toBe("tsv");
+    expect(fileMetaFor("json", ",").ext).toBe("json");
+    expect(fileMetaFor("readable", ",").ext).toBe("txt");
+    expect(fileMetaFor("shareUrl", ",").ext).toBe("txt");
   });
 });
