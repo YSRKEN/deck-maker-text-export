@@ -3,6 +3,7 @@ import {
   buildPanel,
   applyReadiness,
   readSettingsFromPanel,
+  syncFormatDependents,
   safeFilename,
   fileMetaFor,
   type PanelRefs,
@@ -61,6 +62,7 @@ async function main() {
 
   let settings = await loadSettings();
   const refs = buildPanel(host, settings);
+  syncFormatDependents(refs); // 初期状態でも CSV 依存項目の有効/無効を反映
 
   const cardCache = new Map<number, RawCard>();
   let ctx: ReadyContext | null = null;
@@ -84,6 +86,7 @@ async function main() {
   // 設定は変更した瞬間に保存
   const onSettingsChange = async () => {
     settings = readSettingsFromPanel(refs);
+    syncFormatDependents(refs); // 形式変更に応じて CSV 依存項目を有効/無効化
     await saveSettings(settings);
     flash(refs, "設定を保存しました");
   };

@@ -122,12 +122,15 @@ select.m3:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px
 .switch { position: relative; width: 44px; height: 26px; flex: none; }
 .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .switch .track { position: absolute; inset: 0; border-radius: 999px; background: var(--surface-high);
-  border: 2px solid var(--outline); transition: background .18s, border-color .18s; }
+  border: 2px solid var(--outline); transition: background .18s, border-color .18s; pointer-events: none; }
 .switch .thumb { position: absolute; top: 7px; left: 7px; width: 12px; height: 12px; border-radius: 999px;
-  background: var(--outline); transition: transform .18s, width .18s, height .18s, top .18s, left .18s, background .18s; }
+  background: var(--outline); transition: transform .18s, width .18s, height .18s, top .18s, left .18s, background .18s; pointer-events: none; }
 .switch input:checked ~ .track { background: var(--primary); border-color: var(--primary); }
 .switch input:checked ~ .thumb { transform: translateX(18px); width: 18px; height: 18px; top: 4px; left: 4px; background: var(--on-primary); }
 .switch input:focus-visible ~ .track { outline: 2px solid var(--primary); outline-offset: 2px; }
+.field.is-disabled { opacity: .4; }
+.field.is-disabled .switch input { cursor: not-allowed; }
+select.m3:disabled { cursor: not-allowed; }
 .actions { display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 6px; }
 .btn { font: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px; padding: 11px 16px;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -171,10 +174,10 @@ const PANEL_HTML = `
       <label class="field"><span>詳細度</span>
         <select class="m3" data-f="detail">${opt("nameOnly", "名前のみ")}${opt("withInfo", "情報付き")}</select>
       </label>
-      <div class="field"><span>ヘッダを付ける</span>
-        <span class="switch"><input type="checkbox" data-f="header" aria-label="ヘッダを付ける"><span class="track"></span><span class="thumb"></span></span>
-      </div>
-      <label class="field"><span>CSV 区切り</span>
+      <label class="field" data-field="header"><span>ヘッダーを付ける</span>
+        <span class="switch"><input type="checkbox" data-f="header" aria-label="ヘッダーを付ける"><span class="track"></span><span class="thumb"></span></span>
+      </label>
+      <label class="field" data-field="csv"><span>CSV 区切り</span>
         <select class="m3" data-f="csv">${opt(",", "カンマ")}${opt("\t", "タブ")}</select>
       </label>
     </div>
@@ -245,4 +248,13 @@ export function readSettingsFromPanel(refs: PanelRefs): Settings {
     separator: DEFAULT_SETTINGS.separator,
     csvDelimiter: refs.csvSel.value === "\t" ? "\t" : ",",
   };
+}
+
+/** 「ヘッダーを付ける」「CSV 区切り」は CSV/TSV 形式のときだけ有効化する */
+export function syncFormatDependents(refs: PanelRefs): void {
+  const isCsv = refs.formatSel.value === "csv";
+  refs.headerSw.disabled = !isCsv;
+  refs.csvSel.disabled = !isCsv;
+  refs.headerSw.closest(".field")?.classList.toggle("is-disabled", !isCsv);
+  refs.csvSel.closest(".field")?.classList.toggle("is-disabled", !isCsv);
 }
