@@ -5,6 +5,7 @@ import {
   buildPanel,
   applyReadiness,
   readSettingsFromPanel,
+  syncFormatDependents,
   safeFilename,
   fileMetaFor,
 } from "../src/ui/dom";
@@ -72,6 +73,21 @@ describe("buildPanel + applyReadiness", () => {
     expect(host.shadowRoot).not.toBeNull();
     // ホスト直下には要素を漏らさない（Shadow DOM 内に閉じる）
     expect(host.children.length).toBe(0);
+  });
+});
+
+describe("syncFormatDependents", () => {
+  it("enables header/csv controls only when format is csv", () => {
+    const host = document.createElement("div");
+    const refs = buildPanel(host, { ...DEFAULT_SETTINGS, format: "readable" });
+    syncFormatDependents(refs);
+    expect(refs.headerSw.disabled).toBe(true);
+    expect(refs.csvSel.disabled).toBe(true);
+
+    refs.formatSel.value = "csv";
+    syncFormatDependents(refs);
+    expect(refs.headerSw.disabled).toBe(false);
+    expect(refs.csvSel.disabled).toBe(false);
   });
 });
 

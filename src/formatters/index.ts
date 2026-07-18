@@ -1,4 +1,4 @@
-import type { DeckModel } from "../domain/types";
+import type { DeckModel, Civilization } from "../domain/types";
 import { formatReadable } from "./readable";
 import { formatCsv } from "./csv";
 import { formatJson } from "./json";
@@ -37,4 +37,19 @@ export function totalCount(model: DeckModel): number {
 }
 export function displayName(card: { name?: string; mainCardId: number }): string {
   return card.name ?? `[id:${card.mainCardId}]`;
+}
+
+/** 文明の日本語表記 */
+const CIV_JA: Record<Civilization, string> = {
+  light: "光",
+  water: "水",
+  dark: "闇",
+  fire: "火",
+  nature: "自然",
+  zero: "ゼロ",
+};
+
+/** 文明配列を日本語で区切りなし連結する（例: 光水） */
+export function civWord(civs?: Civilization[]): string {
+  return (civs ?? []).map((c) => CIV_JA[c]).join("");
 }

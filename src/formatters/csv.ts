@@ -1,6 +1,6 @@
 import type { DeckModel } from "../domain/types";
 import type { FormatOptions } from "./index";
-import { displayName } from "./index";
+import { displayName, civWord } from "./index";
 
 function esc(value: string, delim: string): string {
   if (value.includes(delim) || value.includes('"') || value.includes("\n")) {
@@ -21,11 +21,11 @@ export function formatCsv(model: DeckModel, opts: FormatOptions): string {
     return [
       ...base,
       c.cost != null ? String(c.cost) : "",
-      (c.civilizations ?? []).join("|"),
+      civWord(c.civilizations),
       (c.subTypes ?? []).join("|"),
     ];
   });
-  return [header, ...rows]
-    .map((cols) => cols.map((v) => esc(v, d)).join(d))
-    .join("\n");
+  // ヘッダー行は「ヘッダーを付ける」が ON のときだけ付与
+  const table = opts.header ? [header, ...rows] : rows;
+  return table.map((cols) => cols.map((v) => esc(v, d)).join(d)).join("\n");
 }

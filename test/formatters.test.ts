@@ -16,14 +16,15 @@ describe("readable formatter", () => {
     );
   });
 
-  it("withInfo: appends cost and civilizations", () => {
+  it("withInfo: appends cost and civilizations in Japanese, concatenated (光水)", () => {
     const out = getFormatter("readable")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "withInfo", header: false });
-    expect(out.split("\n")[0]).toBe("4 理想と平和の決断 (コスト4/light,water)");
+    expect(out.split("\n")[0]).toBe("4 理想と平和の決断 (コスト4/光水)");
   });
 
-  it("header: prepends deck name and total", () => {
+  it("ignores header (header is a CSV/TSV-only option)", () => {
     const out = getFormatter("readable")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: true });
-    expect(out.split("\n")[0]).toBe("# 260708 リゼ天門 改良案 (12枚)");
+    expect(out.split("\n")[0]).toBe("4 理想と平和の決断");
+    expect(out).not.toContain("#");
   });
 
   it("unknown card falls back to [id:xx: placeholder", () => {
@@ -34,21 +35,27 @@ describe("readable formatter", () => {
 });
 
 describe("csv formatter", () => {
-  it("nameOnly: header + count,name", () => {
-    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", csvDelimiter: "," });
+  it("no header row by default (header off): data rows only", () => {
+    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: false, csvDelimiter: "," });
+    expect(out.split("\n")[0]).toBe("4,理想と平和の決断");
+  });
+
+  it("header:true adds the column-header row", () => {
+    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: true, csvDelimiter: "," });
     const lines = out.split("\n");
     expect(lines[0]).toBe("count,name");
     expect(lines[1]).toBe("4,理想と平和の決断");
   });
 
-  it("quotes fields containing the delimiter", () => {
-    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "withInfo", csvDelimiter: "," });
-    // 種別に「,」が無い本サンプルでは素の値。区切りに TSV を選べば name はクォート不要。
-    expect(out.split("\n")[0]).toBe("count,name,cost,civilizations,subTypes");
+  it("withInfo: civilizations rendered in Japanese, concatenated (光水)", () => {
+    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "withInfo", header: true, csvDelimiter: "," });
+    const lines = out.split("\n");
+    expect(lines[0]).toBe("count,name,cost,civilizations,subTypes");
+    expect(lines[1]).toBe("4,理想と平和の決断,4,光水,呪文");
   });
 
   it("quotes a field containing the delimiter and doubles inner quotes", () => {
-    const model: DeckModel = {
+    const model2: DeckModel = {
       deckId: "d",
       deckName: "n",
       source: "activeFetch",
@@ -56,8 +63,8 @@ describe("csv formatter", () => {
       flags: { dorumagedon: false, zeron: false },
       cards: [{ mainCardId: 1, count: 2, zone: "main", name: 'A,B "x"' }],
     };
-    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", csvDelimiter: "," });
-    expect(out.split("\n")[1]).toBe('2,"A,B ""x"""');
+    const out = getFormatter("csv")(model2, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", header: false, csvDelimiter: "," });
+    expect(out.split("\n")[0]).toBe('2,"A,B ""x"""');
   });
 });
 
