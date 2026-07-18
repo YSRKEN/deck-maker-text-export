@@ -250,11 +250,19 @@ export function readSettingsFromPanel(refs: PanelRefs): Settings {
   };
 }
 
-/** 「ヘッダーを付ける」「CSV 区切り」は CSV/TSV 形式のときだけ有効化する */
+/**
+ * 形式に応じて設定コントロールの有効/無効を切り替える。
+ * - 詳細度: 出力に影響する readable / csv のときだけ有効（json / shareUrl は常にフル or 無関係なので無効）
+ * - ヘッダー / CSV 区切り: csv のときだけ有効
+ */
 export function syncFormatDependents(refs: PanelRefs): void {
-  const isCsv = refs.formatSel.value === "csv";
+  const fmt = refs.formatSel.value;
+  const isCsv = fmt === "csv";
+  const detailApplies = fmt === "readable" || fmt === "csv";
+  refs.detailSel.disabled = !detailApplies;
   refs.headerSw.disabled = !isCsv;
   refs.csvSel.disabled = !isCsv;
+  refs.detailSel.closest(".field")?.classList.toggle("is-disabled", !detailApplies);
   refs.headerSw.closest(".field")?.classList.toggle("is-disabled", !isCsv);
   refs.csvSel.closest(".field")?.classList.toggle("is-disabled", !isCsv);
 }

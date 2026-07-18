@@ -89,6 +89,21 @@ describe("syncFormatDependents", () => {
     expect(refs.headerSw.disabled).toBe(false);
     expect(refs.csvSel.disabled).toBe(false);
   });
+
+  it("enables detail only for readable/csv; disables it for json/shareUrl", () => {
+    const host = document.createElement("div");
+    const refs = buildPanel(host, DEFAULT_SETTINGS);
+    for (const [fmt, expectedDisabled] of [
+      ["readable", false],
+      ["csv", false],
+      ["json", true],
+      ["shareUrl", true],
+    ] as const) {
+      refs.formatSel.value = fmt;
+      syncFormatDependents(refs);
+      expect(refs.detailSel.disabled).toBe(expectedDisabled);
+    }
+  });
 });
 
 describe("file helpers", () => {
