@@ -1,0 +1,22 @@
+{
+  "dm_deck_id": "zone-deck",
+  "name": "火闇バイク",
+  "publish_status": "private",
+  "main_sort_mode": "byManual",
+  "gr_sort_mode": "byManual",
+  "hyper_spatial_sort_mode": "byManual",
+  "dorumagedon": false,
+  "zeron": false,
+  "main_cards": [
+    { "main_card_id": 501, "thumbnail_url": "c501.jpg", "large_image_url": "c501.jpg" },
+    { "main_card_id": 501, "thumbnail_url": "c501.jpg", "large_image_url": "c501.jpg" },
+    { "main_card_id": 502, "thumbnail_url": "c502.jpg", "large_image_url": "c502.jpg" }
+  ],
+  "gr_cards": [
+    { "main_card_id": 601, "thumbnail_url": "c601.jpg", "large_image_url": "c601.jpg" },
+    { "main_card_id": 601, "thumbnail_url": "c601.jpg", "large_image_url": "c601.jpg" }
+  ],
+  "hyper_spatial_cards": [
+    { "main_card_id": 701, "thumbnail_url": "c701.jpg", "large_image_url": "c701.jpg" }
+  ]
+}

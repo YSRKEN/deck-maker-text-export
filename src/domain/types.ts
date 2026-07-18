@@ -8,6 +8,8 @@ export interface RawMainCard {
 export interface RawDeckSource {
   name?: string;
   main_cards: RawMainCard[];
+  gr_cards?: RawMainCard[];
+  hyper_spatial_cards?: RawMainCard[];
   main_sort_mode?: string;
   gr_sort_mode?: string;
   hyper_spatial_sort_mode?: string;

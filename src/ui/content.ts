@@ -112,7 +112,10 @@ async function main() {
       fetchFn: fetch,
       cardCache,
     });
-    deckSize = model.cards.reduce((a, c) => a + c.count, 0);
+    // チップは DECK MAKER 表示に合わせメイン枚数（GR/超次元はコピーテキスト側に出る）
+    deckSize = model.cards
+      .filter((c) => c.zone === "main")
+      .reduce((a, c) => a + c.count, 0);
     deckName = model.deckName ?? null;
     return getFormatter(settings.format)(model, formatOptions());
   }

@@ -24,7 +24,11 @@ export function normalizeDeck(
   return {
     deckId,
     deckName: raw.name,
-    cards: groupZone(raw.main_cards, "main"),
+    cards: [
+      ...groupZone(raw.main_cards, "main"),
+      ...groupZone(raw.gr_cards ?? [], "gr"),
+      ...groupZone(raw.hyper_spatial_cards ?? [], "hyperSpatial"),
+    ],
     sortMode: {
       main: raw.main_sort_mode ?? "byCost",
       gr: raw.gr_sort_mode ?? "byCost",
