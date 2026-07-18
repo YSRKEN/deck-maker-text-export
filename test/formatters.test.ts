@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import raw from "./fixtures/deck-source.json";
 import cards from "./fixtures/cards-batch.json";
+import type { DeckModel } from "../src/domain/types";
 import { normalizeDeck } from "../src/domain/deck";
 import { enrichDeck } from "../src/domain/enrich";
 import { getFormatter, DEFAULT_FORMAT_OPTIONS } from "../src/formatters";
@@ -44,6 +45,19 @@ describe("csv formatter", () => {
     const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "withInfo", csvDelimiter: "," });
     // 種別に「,」が無い本サンプルでは素の値。区切りに TSV を選べば name はクォート不要。
     expect(out.split("\n")[0]).toBe("count,name,cost,civilizations,subTypes");
+  });
+
+  it("quotes a field containing the delimiter and doubles inner quotes", () => {
+    const model: DeckModel = {
+      deckId: "d",
+      deckName: "n",
+      source: "activeFetch",
+      sortMode: { main: "byCost", gr: "byCost", hyperSpatial: "byCost" },
+      flags: { dorumagedon: false, zeron: false },
+      cards: [{ mainCardId: 1, count: 2, zone: "main", name: 'A,B "x"' }],
+    };
+    const out = getFormatter("csv")(model, { ...DEFAULT_FORMAT_OPTIONS, detail: "nameOnly", csvDelimiter: "," });
+    expect(out.split("\n")[1]).toBe('2,"A,B ""x"""');
   });
 });
 
